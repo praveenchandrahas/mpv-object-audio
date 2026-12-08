@@ -10,7 +10,7 @@
 
 An installer and wrapper that gives a Linux machine a self-contained **live Dolby Atmos / DTS:X player**: the Omniphony object renderer, the harletty-bridge decoders and a patched mpv,
 installed in their own folder and started as the `mpv-object-audio` command, with a video configuration tuned for a 1080p projector (VAAPI, gpu-next on Vulkan, BT.709/BT.1886,
-60 nit target peak, bt.2390 tone mapping, mitchell downscaling, deband).
+60 nit target peak, 0.05 nit black floor (`--target-contrast=1200`), bt.2390 tone mapping, mitchell downscaling, deband).
 
 ## Credits
 

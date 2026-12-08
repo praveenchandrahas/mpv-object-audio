@@ -39,8 +39,8 @@ Any other arguments are passed straight through to the underlying mpv.
 `mpv-object-audio` is a separate player from `mpv-atmos`: its own mpv binary, engine and bridges, and its own mpv
 config folder `~/.config/mpv-object-audio` (a one-time copy of `~/.config/mpv`: keys, uosc, the overlay script). It
 carries a video configuration tuned for a 1080p projector (VAAPI hardware decoding, `gpu-next` on Vulkan,
-BT.709/BT.1886, 60 nit target peak, bt.2390 tone mapping, mitchell downscaling with linear downscaling, debanding, a
-512 MiB demuxer cache). The DSP hooks (`eq ensure`, `eq prepare`) and the IPC socket are shared with `mpv-atmos` on
+BT.709/BT.1886, 60 nit target peak, 0.05 nit black floor (`--target-contrast=1200`), bt.2390 tone mapping, mitchell
+downscaling with linear downscaling, debanding, a 512 MiB demuxer cache). The DSP hooks (`eq ensure`, `eq prepare`) and the IPC socket are shared with `mpv-atmos` on
 purpose, so the router and automatic profile switching keep working across both players; `OBJECT_AUDIO_DSP=0` turns
 them off.
 
