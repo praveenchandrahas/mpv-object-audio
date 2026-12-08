@@ -60,7 +60,8 @@ Everything goes into `~/.local/opt/mpv-object-audio`, and the installer refuses 
 mpv loads the engine. It is **independent of `mpv-atmos`**: separate mpv binary, engine and bridges, and its own mpv
 config folder `~/.config/mpv-object-audio` (a one-time copy of `~/.config/mpv`: keys, uosc, the overlay script). The
 wrapper `scripts/mpv-object-audio` carries the same video settings as `mpv-atmos` (VAAPI, gpu-next on Vulkan,
-BT.709/BT.1886, peak 60, bt.2390, mitchell with linear downscaling, debanding, 512 MiB demuxer cache).
+BT.709/BT.1886, peak 60, contrast 1200 (a 0.05 nit black floor), bt.2390, mitchell with linear downscaling, debanding,
+512 MiB demuxer cache).
 
 ```bash
 scripts/object-audio-install.sh deps      # prints the apt line (mpv's build dependencies)
@@ -86,7 +87,9 @@ refuse: set `GITHUB_TOKEN`.
 ## Adapting it to your system
 
 Paths and user names in the docs and in `scripts/mpv-atmos` are from the author's machine, and the video settings in
-the wrapper target a 1080p projector (60 nit peak, BT.1886). Change them for your display and install folder (`OA_HOME`).
+the wrapper target a 1080p projector (60 nit peak, 0.05 nit black floor, BT.1886). Change `--target-peak` and
+`--target-contrast` (peak divided by black, here 60 / 0.05 = 1200) for your display, and the paths for your install
+folder (`OA_HOME`).
 
 ## Third-party licences
 

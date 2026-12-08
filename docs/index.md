@@ -5,7 +5,8 @@ Part of the [Software Defined Home Theatre](https://github.com/praveenchandrahas
 An installer and wrapper that gives a Linux machine a self-contained **live Dolby Atmos / DTS:X player**: the Omniphony
 object renderer, the harletty-bridge decoders and a patched mpv, installed in their own folder and started as the
 `mpv-object-audio` command, with a video configuration tuned for a 1080p projector (VAAPI, gpu-next on Vulkan,
-BT.709/BT.1886, 60 nit target peak, bt.2390 tone mapping, mitchell downscaling, deband).
+BT.709/BT.1886, 60 nit target peak, 0.05 nit black floor (`--target-contrast=1200`), bt.2390 tone mapping, mitchell
+downscaling, deband).
 
 The hard part — decoding and rendering Atmos objects live on Linux — is the work of others: **[Omniphony](https://github.com/mgth/Omniphony)**
 and **[mpv-omniphony](https://github.com/mgth/mpv-omniphony)** by mgth, **[harletty-bridge](https://github.com/harletty/harletty-bridge)**

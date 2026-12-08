@@ -47,6 +47,7 @@ exec "$OA_HOME/bin/mpv" \
   --target-prim=bt.709 \
   --target-trc=bt.1886 \
   --target-peak=60 \
+  --target-contrast=1200 \
   --tone-mapping=bt.2390 \
   --dscale=mitchell \
   --correct-downscaling=yes \
