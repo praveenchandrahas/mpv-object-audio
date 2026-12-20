@@ -25,13 +25,13 @@ Quick start:
 
 ```bash
 git clone https://github.com/praveenchandrahas/mpv-object-audio && cd mpv-object-audio
-./scripts/object-audio-install.sh deps      # prints one apt line (mpv's build dependencies); run what it prints
-./scripts/object-audio-install.sh           # engine and bridges: prebuilt releases; mpv-omniphony has no releases, so mpv is built from source (minutes)
+./scripts/object-audio-install.sh deps      # prints one apt line (a few tools and libraries); run what it prints
+./scripts/object-audio-install.sh           # downloads the player, the engine and the bridges; nothing is compiled
 mpv-object-audio film.mkv                   # or right-click a film in Dolphin -> mpv-object-audio
 ```
 
 A `.deb` pre-release is also available on the [releases page](https://github.com/praveenchandrahas/mpv-object-audio/releases).
-Full install steps (both the package and from-source paths), how the installer works, the architecture diagram, and
+Full install steps (from the package or from this repository), how the installer works, the architecture diagram, and
 the third-party licence table are in the **[full docs](https://praveenchandrahas.github.io/mpv-object-audio/install/)**.
 
 What was checked: written with an AI assistant; checked against simulated rooms and REW exports; used and checked by

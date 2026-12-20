@@ -12,11 +12,11 @@ installed.
 This package contains ONLY the wrapper and the installer. The player, the
 renderer and the decoders are other people's software: they are not in this
 package and are not redistributed by it. Running mpv-object-audio-install as
-your user downloads their releases and builds mpv from source into your home
-folder. The package itself does not enable or start any service and does not
-write into any home folder."
+your user downloads their releases into your home folder; nothing is compiled.
+The package itself does not enable or start any service and does not write
+into any home folder."
 DEPENDS=""
-RECOMMENDS="curl, unzip, git, socat, ffmpeg"
+RECOMMENDS="curl, unzip, python3, socat, ffmpeg"
 SUGGESTS="linux-theater-dsp, roomtone, seekthumbs, mpv-shelf"
 PYDIRS=
 
