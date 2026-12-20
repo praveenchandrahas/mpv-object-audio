@@ -25,12 +25,12 @@ by the author in his own room (one room, one author). No external or second-pers
 unsigned. CI installs and removes them in clean Ubuntu 24.04; the packaging itself has not been run on the author's
 own rig.
 
-## From source
+## From this repository
 
 ```bash
 git clone https://github.com/praveenchandrahas/mpv-object-audio && cd mpv-object-audio
-./scripts/object-audio-install.sh deps      # prints one apt line (mpv's build dependencies); run what it prints
-./scripts/object-audio-install.sh           # engine and bridges: prebuilt releases; mpv-omniphony has no releases, so mpv is built from source (minutes)
+./scripts/object-audio-install.sh deps      # prints one apt line (a few tools and libraries); run what it prints
+./scripts/object-audio-install.sh           # downloads the player, the engine and the bridges; nothing is compiled
 mpv-object-audio film.mkv                   # or right-click a film in Dolphin -> mpv-object-audio
 ```
 
@@ -52,29 +52,53 @@ seek-bar thumbnails.
 mpv-omniphony, harletty-bridge); it does not implement a new Atmos or DTS:X decoder or renderer. The DSP step
 (`eq ensure`, `eq prepare FILE` from linux-theater-dsp) is optional: set `OBJECT_AUDIO_DSP=0` to disable it.*
 
-`scripts/object-audio-install.sh` installs the latest engine and bridges as **prebuilt releases**
-(`liborender-<tag>-linux-x86_64.zip` from mgth/Omniphony, `harletty-bridge-<tag>-linux-x86_64.zip` from
-harletty/harletty-bridge) and builds **only mpv-omniphony from source**, because it publishes no releases (main of
-mgth/mpv-omniphony, which pins the mpv fork tag: mpv 0.41.x plus the `ad_orender` patches; the build needs no engine).
-Everything goes into `~/.local/opt/mpv-object-audio`, and the installer refuses to install the command unless the new
-mpv loads the engine. It is **independent of `mpv-atmos`**: separate mpv binary, engine and bridges, and its own mpv
+`scripts/object-audio-install.sh` downloads three **prebuilt releases** and compiles nothing:
+
+| Part | Release | File |
+|---|---|---|
+| player | newest stable `mpv-v*` of mgth/Omniphony | `mpv-omniphony-<tag>-linux-x86_64.AppImage` |
+| engine | newest stable `v*` of mgth/Omniphony | `liborender-<tag>-linux-x86_64.zip` |
+| decoder bridges | newest stable release of harletty/harletty-bridge | `harletty-bridge-<tag>-linux-x86_64.zip` |
+
+The AppImage is unpacked, not run as one file. `~/.local/opt/mpv-object-audio/bin/mpv` is then a normal mpv: it takes
+every mpv option and needs no FUSE. It brings its own FFmpeg and libplacebo, so it does not depend on the versions the
+distribution ships; Vulkan, VA-API, PipeWire and ALSA come from the system. It needs x86_64 and glibc 2.38 (Ubuntu
+24.04 or later).
+
+Each download is compared with the sha256 GitHub publishes for it. The new version is put together in
+`~/.local/opt/mpv-object-audio.new` and must play a Dolby Digital test tone with the engine and all three bridges
+loaded. If it does not, the installer stops and the installed version stays as it was. The version it replaces is kept
+in `previous/` inside the install folder, and the installer prints how to go back to it.
+
+**"a folder group ... may write".** Since 0.8.0 the engine refuses to load bridges that another account could replace:
+every folder from `/` down to them must be writable by you (or root) only. Ubuntu creates folders group-writable, which
+is fine while you are the only member of your group, and not once a service account such as `plex` was added to it. The
+installer then prints the `chmod go-w ...` line to run; it does not change those folders itself.
+
+The install is **independent of `mpv-atmos`**: separate mpv binary, engine and bridges, and its own mpv
 config folder `~/.config/mpv-object-audio` (a one-time copy of `~/.config/mpv`: keys, uosc, the overlay script). The
 wrapper `scripts/mpv-object-audio` carries the same video settings as `mpv-atmos` (VAAPI, gpu-next on Vulkan,
 BT.709/BT.1886, peak 60, bt.2390, mitchell with linear downscaling, debanding, 512 MiB demuxer cache).
 
 ```bash
-scripts/object-audio-install.sh deps      # prints the apt line (mpv's build dependencies)
+scripts/object-audio-install.sh deps      # prints the apt line (a few tools and libraries)
 scripts/object-audio-install.sh           # install or update (a re-run takes the latest releases)
 scripts/object-audio-install.sh status
 scripts/object-audio-install.sh remove
 ```
 
 The DSP hooks (`eq ensure`, `eq prepare`) and the IPC socket are shared with `mpv-atmos` on purpose, so the router and
-the automatic profile switching work unchanged; `OBJECT_AUDIO_DSP=0` turns them off. The bridge pairing: the latest
-engine and the latest bridge release should match (the bridge notes say which Omniphony they require); pin with
-`OA_OMNIPHONY_TAG` / `OA_BRIDGE_TAG` if they do not.
+the automatic profile switching work unchanged; `OBJECT_AUDIO_DSP=0` turns them off. The latest
+player, engine and bridge releases should match (the bridge notes say which Omniphony they require); pin with
+`OA_MPV_TAG` (such as `mpv-v0.7.0`), `OA_OMNIPHONY_TAG` and `OA_BRIDGE_TAG` if they do not.
 
-**Run on the rig 2026-10-25** (laptop away from the DAC): the asset names matched, the build finished, the engine
+**The picture with mpv 0.42.** On a Wayland desktop without colour management (Plasma 5.27) mpv 0.42 ignores
+`--target-trc` and `--target-peak` by default; the wrapper passes `--target-colorspace-hint-strict=no` so that they
+count. Two things still differ from the earlier mpv 0.41 build (compared on screenshots, not on the projector). SDR
+films are shown as they are encoded; 0.41 with `--target-peak=60` brightened them (grey 119 of 255 came out as 192).
+Dolby Vision metadata is applied; 0.41 showed the HDR10 base layer.
+
+**The earlier version, with mpv built from source, on the rig 2026-10-25** (laptop away from the DAC): the asset names matched, the build finished, the engine
 (v0.7.0, ABI 0.12) and the three bridges (v0.9.0, bridge_api 0.6.0, Omniphony 55af2c5) loaded, and an Atmos TrueHD clip
 and a DTS:X clip played with sound. Not yet checked with the DAC: routing through CamillaDSP (`preflight playing`) and
 the level against `mpv-atmos` (`preflight compare FILE`: the new engine logs a -8 dB dialogue normalisation on the

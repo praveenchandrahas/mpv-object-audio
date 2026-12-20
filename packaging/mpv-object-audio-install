@@ -1,8 +1,8 @@
 #!/bin/bash
 # mpv-object-audio-install: runs the packaged installer for ONE user. The package itself never does this.
 #
-#   mpv-object-audio-install --dry-run [install]   print what would be downloaded, built and written; do nothing
-#   mpv-object-audio-install [install|update]      install or update (downloads Omniphony and harletty-bridge releases, builds mpv; minutes)
+#   mpv-object-audio-install --dry-run [install]   print what would be downloaded and written; do nothing
+#   mpv-object-audio-install [install|update]      install or update (downloads the mpv-omniphony, Omniphony and harletty-bridge releases)
 #   mpv-object-audio-install status | deps | remove
 #
 # Everything lands in ~/.local/opt/mpv-object-audio, ~/.config/mpv-object-audio and ~/.local/share/applications; mpv-atmos and plain mpv are
@@ -12,11 +12,12 @@ INSTALLER=/usr/lib/mpv-object-audio/object-audio-install.sh
 if [ "${1:-}" = "--dry-run" ] || [ "${2:-}" = "--dry-run" ]; then
   OA=${OA_HOME:-$HOME/.local/opt/mpv-object-audio}
   cat <<TXT
-Dry run: nothing is downloaded, built or written. "install" would:
-  - check the build tools (git, curl, unzip, python3, meson, ninja, pkg-config, cc); \`$0 deps\` prints the apt line
-  - download the latest release of mgth/Omniphony (liborender) and of harletty/harletty-bridge from github.com, with the installer's own checks
-  - build mgth/mpv-omniphony (mpv) from source in $OA/src (log: $OA/build.log)
-  - play a test tone to see that the engine and the bridges load, and refuse to install the command if they do not
+Dry run: nothing is downloaded or written. "install" would:
+  - check for curl, unzip and python3; \`$0 deps\` prints the apt line
+  - download the latest releases of mgth/Omniphony (the mpv-omniphony player as an AppImage, and liborender) and of harletty/harletty-bridge from
+    github.com and compare each with the sha256 GitHub publishes for it; nothing is compiled
+  - unpack them in $OA.new and play a test tone there: if the engine or a bridge does not load, stop and leave the installed version as it is
+  - keep the version it replaces in $OA/previous
   - write $OA, ~/.config/mpv-object-audio (seeded once from ~/.config/mpv), ~/.local/share/applications/mpv-object-audio.desktop
     and ~/.local/share/kio/servicemenus/mpv-object-audio.desktop
   - NOT copy anything into ~/.local/bin; the command is /usr/bin/mpv-object-audio

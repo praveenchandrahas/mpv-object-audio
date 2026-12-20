@@ -3,7 +3,7 @@
 # Installed by object-audio-install.sh. Completely independent of mpv-atmos: its own mpv binary, engine, bridges and config folder.
 #   mpv-object-audio FILE...        play
 #   mpv-object-audio --oa-info      show what it would run and whether the bridges load
-#   mpv-object-audio --oa-check     play a test tone through the engine and show the engine/bridge log lines
+#   mpv-object-audio --oa-check     play a Dolby Digital test tone through the engine and show the engine/bridge log lines
 # Environment: OA_HOME (install folder), OBJECT_AUDIO_DSP=0 to skip the CamillaDSP profile switching below.
 OA_HOME="${OA_HOME:-$HOME/.local/opt/mpv-object-audio}"
 CONF="$HOME/.config/mpv-object-audio"
@@ -13,8 +13,10 @@ BRIDGES="$OA_HOME/lib/libharletty_dolby_bridge.so:$OA_HOME/lib/libharletty_dts_b
 case "${1:-}" in
   --oa-check)
     # No `exec` here: inside a pipeline it only replaces a subshell, and the script would carry on and start the player with --oa-check.
+    # The installer leaves the coded tone there: for plain PCM the engine does not open its bridges, so a refused bridge would go unseen.
+    TONE="$OA_HOME/lib/test-tone.mka"; [ -f "$TONE" ] || TONE=av://lavfi:sine
     "$OA_HOME/bin/mpv" --no-config --ao=null --vo=null --length=1 -v --ad=orender --ad-orender-library="$OA_HOME/lib/liborender.so.0" \
-      --ad-orender-bridge-path="$BRIDGES" av://lavfi:sine </dev/null 2>&1 | grep -i -E "loaded liborender|bridge"
+      --ad-orender-bridge-path="$BRIDGES" "$TONE" </dev/null 2>&1 | grep -E "loaded liborender|harletty-[a-z]+-bridge [0-9]|bridge skipped|orender_create failed"
     exit 0 ;;
   --oa-info)
     cat "$OA_HOME/VERSIONS" 2>/dev/null
@@ -35,6 +37,8 @@ fi
 
 # --config-dir keeps this player out of ~/.config/mpv (mpv-atmos and plain mpv). The bridge list is passed explicitly, so a bridge named in
 # the shared ~/.config/omniphony/config.yaml, or one in ~/.local/share/omniphony/lib, never gets loaded instead of this build's own.
+# --target-colorspace-hint-strict=no makes the --target-* values below count: without it mpv 0.42 on a Wayland desktop that has no colour
+# management (Plasma 5.27) renders for gamma 2.2 and 203 nits instead, whatever they say.
 exec "$OA_HOME/bin/mpv" \
   --config-dir="$CONF" \
   --input-ipc-server="${THEATER_MPV_SOCK:-${XDG_RUNTIME_DIR:-/tmp}/theater-mpv.sock}" \
@@ -47,6 +51,7 @@ exec "$OA_HOME/bin/mpv" \
   --target-prim=bt.709 \
   --target-trc=bt.1886 \
   --target-peak=60 \
+  --target-colorspace-hint-strict=no \
   --tone-mapping=bt.2390 \
   --dscale=mitchell \
   --correct-downscaling=yes \

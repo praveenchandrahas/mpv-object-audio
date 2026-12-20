@@ -19,7 +19,7 @@ The `mpv-object-audio` wrapper (`scripts/mpv-object-audio`) itself takes:
 ```bash
 mpv-object-audio FILE...        # play
 mpv-object-audio --oa-info      # show what it would run and whether the bridges load
-mpv-object-audio --oa-check     # play a test tone through the engine and show the engine/bridge log lines
+mpv-object-audio --oa-check     # play a Dolby Digital test tone through the engine and show the engine/bridge log lines
 ```
 
 Any other arguments are passed straight through to the underlying mpv.
@@ -30,7 +30,7 @@ Any other arguments are passed straight through to the underlying mpv.
 |---|---|
 | `OA_HOME` | Install folder (default `~/.local/opt/mpv-object-audio`). |
 | `OBJECT_AUDIO_DSP=0` | Skip the `eq ensure` / `eq prepare FILE` CamillaDSP profile-switching hooks before playback. |
-| `OA_OMNIPHONY_TAG` / `OA_BRIDGE_TAG` | Pin the installer to a specific Omniphony engine / harletty-bridge release, if the latest of each do not agree with one another. |
+| `OA_MPV_TAG` / `OA_OMNIPHONY_TAG` / `OA_BRIDGE_TAG` | Pin the installer to a specific player (`mpv-v*`) / Omniphony engine / harletty-bridge release, if the latest of each do not agree with one another. |
 | `GITHUB_TOKEN` | Used by the installer's download step, which calls GitHub's API and can otherwise be rate-limited. |
 | `THEATER_MPV_SOCK` | Overrides the IPC socket path the wrapper passes to mpv (default `${XDG_RUNTIME_DIR:-/tmp}/theater-mpv.sock`). |
 
