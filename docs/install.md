@@ -7,7 +7,7 @@ Download the `.deb` and `SHA256SUMS` from one release, check, then install:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
-sudo apt install ./mpv-object-audio_0.1.0_all.deb
+sudo apt install ./mpv-object-audio_0.2.0_all.deb
 mpv-object-audio-install --dry-run   # then: mpv-object-audio-install install
 ```
 
