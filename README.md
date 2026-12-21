@@ -36,8 +36,7 @@ the third-party licence table are in the **[full docs](https://praveenchandrahas
 
 What was checked: written with an AI assistant; checked against simulated rooms and REW exports; used and checked by
 the author in his own room (one room, one author). No external or second-person validation yet. The packages are
-unsigned. CI installs and removes them in clean Ubuntu 24.04; the packaging itself has not been run on the author's
-own rig.
+unsigned. CI installs and removes them in clean Ubuntu 24.04; the author has installed the packages on the rig laptop (owner's report, 2026-12-21; which packages and versions were not recorded), but nobody has tried them on another machine.
 
 ## Usage, architecture and licences
 
