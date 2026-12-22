@@ -27,6 +27,50 @@ case "${1:-}" in
     exit 0 ;;
 esac
 
+# 3D films go to mpv-object-audio-3d (https://github.com/praveenchandrahas/mpv-3d-framepacking) when it is on PATH: frame-packed
+# 3D to the projector, with the same engine, bridges and config folder. 3D means: a Blu-ray (ISO or folder) with an MVC playlist;
+# a file whose name says SBS, OU, TAB or MVC (HSBS, Half-OU, ...); or a file whose name says 3D and that carries a stereo tag or
+# a second MVC view. Only those files are probed, so a 2D film starts exactly as before.
+#   --3d   hand it over anyway (so do the 3D player's own options: --sbs --ou --tab --swap --keep-3d)
+#   --2d   play it here, flat (or OBJECT_AUDIO_3D=0)
+P3D="$(command -v mpv-object-audio-3d 2>/dev/null)"
+is_3d() {
+  local in="$1" n d3; n="$(basename "$in")"; n="${n,,}"; d3="$(dirname "$(readlink -f "$P3D")")"
+  if [ -d "$in/BDMV" ] || [[ "$n" == *.iso ]]; then
+    [ -f "$d3/bd3d.py" ] && timeout 60 python3 -I "$d3/bd3d.py" info "$in" >/dev/null 2>&1
+    return
+  fi
+  local w='(^|[^a-z0-9])' e='([^a-z0-9]|$)' has3d=0
+  [[ "$n" =~ ${w}3d${e} ]] && has3d=1
+  [[ "$n" =~ ${w}(h|half-?|f|full-?)?sbs${e} || "$n" =~ ${w}mvc${e} || "$n" =~ ${w}(h|half-?|f|full-?)(ou|tab)${e} ]] && return 0
+  [ $has3d = 1 ] || return 1
+  [[ "$n" =~ ${w}(ou|tab)${e} ]] && return 0
+  local fp="$d3/prefix/bin/ffprobe"; [ -x "$fp" ] || fp=ffprobe
+  timeout 60 "$fp" -v error -view_ids -1 -select_streams v:0 -read_intervals %+#6 -show_frames \
+    -show_entries stream_tags=stereo_mode:frame_side_data=view_id -of compact "$in" 2>/dev/null \
+    | grep -qE 'stereo_mode=|view_id=[1-9]'
+}
+MODE=auto; ARGS=(); INPUTS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --2d) MODE=2d ;;
+    --3d) MODE=3d ;;
+    --sbs|--ou|--tab|--swap|--keep-3d) [ $MODE = 2d ] || MODE=3d; ARGS+=("$1") ;;
+    --start|--playlist) ARGS+=("$1"); [ $# -gt 1 ] && { ARGS+=("$2"); shift; } ;;  # the 3D player's "--start 50" form
+    -*) ARGS+=("$1") ;;
+    *) ARGS+=("$1"); INPUTS+=("$1") ;;
+  esac
+  shift
+done
+set -- "${ARGS[@]}"
+[ "${OBJECT_AUDIO_3D:-1}" = 0 ] && MODE=2d
+if [ $MODE = auto ] && [ -n "$P3D" ] && [ ${#INPUTS[@]} = 1 ] && is_3d "${INPUTS[0]}"; then MODE=3d; fi
+if [ $MODE = 3d ]; then
+  [ -n "$P3D" ] || { echo "--3d: mpv-object-audio-3d is not installed (https://github.com/praveenchandrahas/mpv-3d-framepacking)" >&2; exit 1; }
+  echo "3D: playing through mpv-object-audio-3d (--2d plays it here, flat)" >&2
+  exec "$P3D" "$@"
+fi
+
 # Same theatre hooks as mpv-atmos, so the DSP profile (film / bed upmix / stereo upmix) is chosen before playback starts. They are no-ops
 # when the `eq` command is missing. The router matches PipeWire's "mpv" node, which this build keeps (default --audio-client-name).
 if [ "${OBJECT_AUDIO_DSP:-1}" != 0 ] && command -v eq >/dev/null 2>&1; then

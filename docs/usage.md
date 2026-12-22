@@ -20,9 +20,25 @@ The `mpv-object-audio` wrapper (`scripts/mpv-object-audio`) itself takes:
 mpv-object-audio FILE...        # play
 mpv-object-audio --oa-info      # show what it would run and whether the bridges load
 mpv-object-audio --oa-check     # play a Dolby Digital test tone through the engine and show the engine/bridge log lines
+mpv-object-audio --2d FILE      # play a 3D film here, flat, instead of handing it to the 3D player
+mpv-object-audio --3d FILE      # hand it to the 3D player even if it does not look 3D
 ```
 
 Any other arguments are passed straight through to the underlying mpv.
+
+### 3D films
+
+If [`mpv-object-audio-3d`](https://github.com/praveenchandrahas/mpv-3d-framepacking) is on your PATH, the wrapper
+hands 3D films to it, so one command plays everything: the 3D player sends them to a 3D projector or TV as
+frame-packed 3D, with the same engine, bridges and config folder. Without it, nothing changes. The wrapper counts as 3D:
+
+- a Blu-ray (ISO or disc folder) with an MVC 3D playlist (checked with the 3D player's `bd3d.py info`; a few seconds for a streamed ISO);
+- a file whose name says SBS, OU, TAB or MVC (HSBS, Half-SBS, Half-OU, HTAB, ...);
+- a file whose name says 3D and that has a stereo tag or a second MVC view (a quick probe with the 3D player's ffprobe).
+
+Other files are not probed, so a 2D film starts as before. With more than one file it plays them here. The 3D
+player's own options (`--sbs`, `--ou`, `--tab`, `--swap`, `--keep-3d`) also hand the film over. `--2d` or
+`OBJECT_AUDIO_3D=0` keeps it here.
 
 ## Environment variables
 
@@ -30,6 +46,7 @@ Any other arguments are passed straight through to the underlying mpv.
 |---|---|
 | `OA_HOME` | Install folder (default `~/.local/opt/mpv-object-audio`). |
 | `OBJECT_AUDIO_DSP=0` | Skip the `eq ensure` / `eq prepare FILE` CamillaDSP profile-switching hooks before playback. |
+| `OBJECT_AUDIO_3D=0` | Never hand 3D films to `mpv-object-audio-3d`; play everything here. |
 | `OA_MPV_TAG` / `OA_OMNIPHONY_TAG` / `OA_BRIDGE_TAG` | Pin the installer to a specific player (`mpv-v*`) / Omniphony engine / harletty-bridge release, if the latest of each do not agree with one another. |
 | `GITHUB_TOKEN` | Used by the installer's download step, which calls GitHub's API and can otherwise be rate-limited. |
 | `THEATER_MPV_SOCK` | Overrides the IPC socket path the wrapper passes to mpv (default `${XDG_RUNTIME_DIR:-/tmp}/theater-mpv.sock`). |

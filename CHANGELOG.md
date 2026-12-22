@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The wrapper hands 3D films to `mpv-object-audio-3d` (mpv-3d-framepacking) when that is on PATH: 3D Blu-rays with an MVC playlist, files named SBS/OU/TAB/MVC, and files named 3D that carry a stereo tag or a second MVC view. Only those are probed, so 2D films start as before. `--2d` (or `OBJECT_AUDIO_3D=0`) plays a film here, `--3d` hands it over. Without the 3D player nothing changes. Checked: the decisions on 14 real and made-up inputs with stand-in players; the hand-over itself not yet watched on the projector.
+
 ## [0.2.0] - 2026-12-20
 
 Second packaged pre-release. Experimental. The installer of 0.1.0 compiles mpv and is expected to fail now that mpv-omniphony needs a newer libplacebo than Ubuntu ships; use this version instead.
