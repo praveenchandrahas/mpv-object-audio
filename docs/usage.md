@@ -40,6 +40,11 @@ Other files are not probed, so a 2D film starts as before. With more than one fi
 player's own options (`--sbs`, `--ou`, `--tab`, `--swap`, `--keep-3d`) also hand the film over. `--2d` or
 `OBJECT_AUDIO_3D=0` keeps it here.
 
+Opened from a file manager (no terminal), a 3D film starts in a Konsole window: on a leased projector mpv takes its
+keys (space, arrows, `q`) from the terminal it runs in. The window closes when the film ends, or stays open with the
+error if playback fails. Blu-ray ISOs are in the launcher's file types, so Dolphin offers it under Open with; a 2D
+ISO plays in the normal player, which opens Blu-ray ISOs itself.
+
 ## Environment variables
 
 | Variable | Effect |

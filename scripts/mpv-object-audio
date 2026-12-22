@@ -58,6 +58,7 @@ while [ $# -gt 0 ]; do
     --sbs|--ou|--tab|--swap|--keep-3d) [ $MODE = 2d ] || MODE=3d; ARGS+=("$1") ;;
     --start|--playlist) ARGS+=("$1"); [ $# -gt 1 ] && { ARGS+=("$2"); shift; } ;;  # the 3D player's "--start 50" form
     -*) ARGS+=("$1") ;;
+    file://*) f="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1][7:]))' "$1")"; ARGS+=("$f"); INPUTS+=("$f") ;;
     *) ARGS+=("$1"); INPUTS+=("$1") ;;
   esac
   shift
@@ -67,6 +68,11 @@ set -- "${ARGS[@]}"
 if [ $MODE = auto ] && [ -n "$P3D" ] && [ ${#INPUTS[@]} = 1 ] && is_3d "${INPUTS[0]}"; then MODE=3d; fi
 if [ $MODE = 3d ]; then
   [ -n "$P3D" ] || { echo "--3d: mpv-object-audio-3d is not installed (https://github.com/praveenchandrahas/mpv-3d-framepacking)" >&2; exit 1; }
+  # Opened from a file manager there is no terminal, and on a leased projector mpv takes its keys from the terminal: open one
+  # (Konsole), so space, the arrows and q work. It stays open only if playback fails, to show why.
+  if [ ! -t 0 ] && [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && command -v konsole >/dev/null 2>&1; then
+    exec konsole --hide-menubar -e bash -c '"$@"; s=$?; [ $s = 0 ] || read -rp "Playback ended with an error ($s). Press Enter to close. "' _ "$P3D" "$@"
+  fi
   echo "3D: playing through mpv-object-audio-3d (--2d plays it here, flat)" >&2
   exec "$P3D" "$@"
 fi

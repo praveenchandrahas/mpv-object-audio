@@ -37,7 +37,7 @@ CONF="$HOME/.config/mpv-object-audio"
 NEW="$OA_HOME.new"
 REPO_OMNI=mgth/Omniphony
 REPO_BRIDGE=harletty/harletty-bridge
-MIME="video/x-matroska;video/mp4;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/mp2t;audio/x-matroska;audio/mpeg;audio/flac;audio/x-flac;audio/mp4;audio/ac3;audio/eac3;audio/vnd.dts;audio/vnd.dts.hd;audio/x-wav;audio/ogg;inode/directory;"
+MIME="video/x-matroska;video/mp4;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/mp2t;audio/x-matroska;audio/mpeg;audio/flac;audio/x-flac;audio/mp4;audio/ac3;audio/eac3;audio/vnd.dts;audio/vnd.dts.hd;audio/x-wav;audio/ogg;inode/directory;application/x-cd-image;application/x-iso9660-image;application/vnd.efi.iso;"
 
 say() { printf '\n>> %s\n' "$*"; }
 die() { printf '\n!! %s\n' "$*" >&2; exit 1; }
