@@ -85,6 +85,30 @@ if [ "${OBJECT_AUDIO_DSP:-1}" != 0 ] && command -v eq >/dev/null 2>&1; then
   [ -n "$FILE" ] && eq prepare "$FILE"
 fi
 
+# Films on a network mount (or an http address) get a cache on disk: up to 10 minutes ahead, and what has played stays for seeking back.
+# mpv's size limit counts only the index of a disk cache, so --cache-secs is what stops it from fetching the whole film at once. The file
+# only grows (to about the film's size by the end) and is gone when mpv closes, so it needs the room: the film's size plus 20 GB, or
+# 120 GB when the size isn't known. Without that, or for local files, the cache is 512 MB of memory as before.
+# OBJECT_AUDIO_CACHE=0 turns it off; OBJECT_AUDIO_CACHE_DIR moves it (default ~/.cache/mpv-object-audio).
+CACHE=()
+cache_on_disk() {
+  local a f="" size need free dir="${OBJECT_AUDIO_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/mpv-object-audio}"
+  for a in "$@"; do case "$a" in -*) ;; *) f="$a" ;; esac; done      # the last file: an intro may come first
+  case "$f" in
+    http://*|https://*) need=120 ;;
+    *) [ -f "$f" ] || return
+       case "$(stat -f -L -c %T -- "$f" 2>/dev/null)" in fuse*|nfs*|smb*|cifs) ;; *) return ;; esac
+       size="$(stat -L -c %s -- "$f")" || return
+       need=$(( size / 1000000000 + 21 )) ;;
+  esac
+  mkdir -p "$dir" 2>/dev/null || return
+  case "$(stat -f -c %T -- "$dir")" in tmpfs|ramfs) return ;; esac
+  free="$(df --output=avail -B 1000000000 -- "$dir" 2>/dev/null | tail -n 1)"
+  [ "${free:-0}" -ge "$need" ] || { echo "mpv-object-audio: disk cache off, it needs $need GB free in $dir" >&2; return; }
+  CACHE=(--cache-on-disk=yes "--demuxer-cache-dir=$dir" --cache-secs=600)
+}
+[ "${OBJECT_AUDIO_CACHE:-1}" = 0 ] || cache_on_disk "$@"
+
 # --config-dir keeps this player out of ~/.config/mpv (mpv-atmos and plain mpv). The bridge list is passed explicitly, so a bridge named in
 # the shared ~/.config/omniphony/config.yaml, or one in ~/.local/share/omniphony/lib, never gets loaded instead of this build's own.
 # --target-colorspace-hint-strict=no makes the --target-* values below count: without it mpv 0.42 on a Wayland desktop that has no colour
@@ -109,4 +133,5 @@ exec "$OA_HOME/bin/mpv" \
   --deband=yes \
   --cache=yes \
   --demuxer-max-bytes=512MiB \
+  "${CACHE[@]}" \
   "$@"

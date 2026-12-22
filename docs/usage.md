@@ -51,6 +51,8 @@ ISO plays in the normal player, which opens Blu-ray ISOs itself.
 |---|---|
 | `OA_HOME` | Install folder (default `~/.local/opt/mpv-object-audio`). |
 | `OBJECT_AUDIO_DSP=0` | Skip the `eq ensure` / `eq prepare FILE` CamillaDSP profile-switching hooks before playback. |
+| `OBJECT_AUDIO_CACHE=0` | Keep the cache in memory (512 MB) for films on network mounts too. |
+| `OBJECT_AUDIO_CACHE_DIR` | Folder for the disk cache (default `~/.cache/mpv-object-audio`). |
 | `OBJECT_AUDIO_3D=0` | Never hand 3D films to `mpv-object-audio-3d`; play everything here. |
 | `OA_MPV_TAG` / `OA_OMNIPHONY_TAG` / `OA_BRIDGE_TAG` | Pin the installer to a specific player (`mpv-v*`) / Omniphony engine / harletty-bridge release, if the latest of each do not agree with one another. |
 | `GITHUB_TOKEN` | Used by the installer's download step, which calls GitHub's API and can otherwise be rate-limited. |
@@ -62,7 +64,9 @@ ISO plays in the normal player, which opens Blu-ray ISOs itself.
 config folder `~/.config/mpv-object-audio` (a one-time copy of `~/.config/mpv`: keys, uosc, the overlay script). It
 carries a video configuration tuned for a 1080p projector (VAAPI hardware decoding, `gpu-next` on Vulkan,
 BT.709/BT.1886, 60 nit target peak, bt.2390 tone mapping, mitchell downscaling with linear downscaling, debanding, a
-512 MiB demuxer cache). The DSP hooks (`eq ensure`, `eq prepare`) and the IPC socket are shared with `mpv-atmos` on
+512 MiB demuxer cache). Films on a network mount or an http address get a cache on disk instead: up to 10 minutes ahead,
+and everything already played for seeking back. It grows to about the film's size, is deleted when mpv closes, and is
+used only when the disk has room for the whole film plus 20 GB. The DSP hooks (`eq ensure`, `eq prepare`) and the IPC socket are shared with `mpv-atmos` on
 purpose, so the router and automatic profile switching keep working across both players; `OBJECT_AUDIO_DSP=0` turns
 them off.
 

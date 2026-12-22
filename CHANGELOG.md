@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Films on a network mount or an http address use a disk cache: up to 10 minutes ahead instead of 512 MB, and what has played stays for seeking back. Only when the disk has room for the film plus 20 GB; local files are unchanged. `OBJECT_AUDIO_CACHE=0` turns it off. Checked with stand-ins (`tests/cache.sh`) and with this mpv build playing a real film without video or sound output; not yet watched on the projector.
 - The wrapper hands 3D films to `mpv-object-audio-3d` (mpv-3d-framepacking) when that is on PATH: 3D Blu-rays with an MVC playlist, files named SBS/OU/TAB/MVC, and files named 3D that carry a stereo tag or a second MVC view. Only those are probed, so 2D films start as before. `--2d` (or `OBJECT_AUDIO_3D=0`) plays a film here, `--3d` hands it over. Without the 3D player nothing changes. Checked: the decisions on 14 real and made-up inputs with stand-in players; the hand-over itself not yet watched on the projector.
 - A 3D film opened with no terminal (from Dolphin) starts in Konsole, so mpv's keys work on the leased projector; Konsole stays open only on an error. `file://` URLs from a file manager are accepted.
 - The launcher and the Dolphin menu list Blu-ray ISO types (`application/x-cd-image`, `application/x-iso9660-image`, `application/vnd.efi.iso`). The installer still does not make itself the default handler.
